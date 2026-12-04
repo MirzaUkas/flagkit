@@ -1,0 +1,194 @@
+openapi: 3.0.3
+info:
+  title: Flagkit Flags API
+  version: 0.1.0
+  description: SDK evaluation surface. Authenticate with header X-Environment-Key.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v1/flags:
+    get:
+      operationId: listEnvironmentFlags
+      summary: Evaluated flags for the environment default, with no identity.
+      parameters:
+        - $ref: '#/components/parameters/EnvironmentKey'
+      responses:
+        '200':
+          description: Flag results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FlagResult'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/identities:
+    get:
+      operationId: getIdentityFlags
+      summary: Evaluate flags for an existing identity.
+      parameters:
+        - $ref: '#/components/parameters/EnvironmentKey'
+        - name: identifier
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Identity flags
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdentityFlags'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: upsertIdentityFlags
+      summary: Create or reuse an identity, replace supplied traits, and evaluate.
+      parameters:
+        - $ref: '#/components/parameters/EnvironmentKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdentityUpsert'
+      responses:
+        '200':
+          description: Identity flags
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdentityFlags'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/environment-document:
+    get:
+      operationId: getEnvironmentDocument
+      parameters:
+        - $ref: '#/components/parameters/EnvironmentKey'
+      responses:
+        '200':
+          description: Snapshot for local evaluation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentDocument'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/analytics/flags:
+    post:
+      operationId: postFlagAnalytics
+      parameters:
+        - $ref: '#/components/parameters/EnvironmentKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyticsBatch'
+      responses:
+        '202':
+          description: Accepted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/sse/stream:
+    get:
+      operationId: environmentUpdatedStream
+      description: Server-sent events. Event name environment_updated. Data is JSON with updated_at only.
+      parameters:
+        - $ref: '#/components/parameters/EnvironmentKey'
+      responses:
+        '200':
+          description: Event stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  parameters:
+    EnvironmentKey:
+      name: X-Environment-Key
+      in: header
+      required: true
+      schema:
+        type: string
+  responses:
+    Unauthorized:
+      description: Missing or unknown environment key
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    FlagResult:
+      type: object
+      required: [key, enabled, value, reason]
+      properties:
+        key:
+          type: string
+        enabled:
+          type: boolean
+        value:
+          type: string
+        reason:
+          type: string
+          enum: [IDENTITY, SEGMENT, ENVIRONMENT]
+        variation:
+          type: string
+          nullable: true
+    IdentityUpsert:
+      type: object
+      required: [identifier]
+      properties:
+        identifier:
+          type: string
+        traits:
+          type: object
+          additionalProperties:
+            type: string
+    IdentityFlags:
+      type: object
+      required: [identityId, identifier, flags]
+      properties:
+        identityId:
+          type: string
+        identifier:
+          type: string
+        flags:
+          type: array
+          items:
+            $ref: '#/components/schemas/FlagResult'
+    EnvironmentDocument:
+      type: object
+      required: [features, segments, states]
+      properties:
+        features:
+          type: array
+          items:
+            type: object
+        segments:
+          type: array
+          items:
+            type: object
+        states:
+          type: array
+          items:
+            type: object
+    AnalyticsBatch:
+      type: object
+      required: [flags]
+      properties:
+        flags:
+          type: object
+          additionalProperties:
+            type: integer

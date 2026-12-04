@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flagkit.dev/schemas/evaluation-context.json",
+  "title": "EvaluationContext",
+  "type": "object",
+  "required": ["features"],
+  "additionalProperties": false,
+  "properties": {
+    "identityKey": {
+      "type": ["string", "null"]
+    },
+    "traits": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "defaultEnabled", "defaultValue"],
+        "additionalProperties": false,
+        "properties": {
+          "key": { "type": "string" },
+          "defaultEnabled": { "type": "boolean" },
+          "defaultValue": { "type": "string" },
+          "salt": { "type": "string" },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["value", "percentage"],
+              "properties": {
+                "value": { "type": "string" },
+                "percentage": { "type": "integer", "minimum": 0, "maximum": 100 }
+              }
+            }
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["priority", "enabled", "value", "conditions"],
+              "properties": {
+                "priority": { "type": "integer" },
+                "enabled": { "type": "boolean" },
+                "value": { "type": "string" },
+                "conditions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["traitKey", "operator", "traitValue"],
+                    "properties": {
+                      "traitKey": { "type": "string" },
+                      "operator": { "type": "string", "enum": ["EQUAL", "NOT_EQUAL"] },
+                      "traitValue": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "identityOverride": {
+            "type": ["object", "null"],
+            "required": ["enabled", "value"],
+            "properties": {
+              "enabled": { "type": "boolean" },
+              "value": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
