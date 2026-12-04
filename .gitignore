@@ -12,6 +12,7 @@ flagkit-web/node_modules/
 .kotlin/
 .tmp/
 .build/
+.swiftpm/
 local.properties
 *.mv.db
 *.trace.db
