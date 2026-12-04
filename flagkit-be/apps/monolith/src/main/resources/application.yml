@@ -1,0 +1,26 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/flagkit}
+    username: ${DATABASE_USER:flagkit}
+    password: ${DATABASE_PASSWORD:flagkit}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+  flyway:
+    enabled: true
+
+flagkit:
+  token-secret: ${FLAGKIT_TOKEN_SECRET:dev-secret-change-me}
+  webhooks:
+    allow-http: false
+    pump: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
