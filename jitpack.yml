@@ -1,0 +1,4 @@
+jdk:
+  - openjdk17
+install:
+  - cd flagkit-android && ./gradlew :sdk:publishToMavenLocal -Pversion="$VERSION" -x test --no-daemon
